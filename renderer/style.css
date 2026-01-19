@@ -247,6 +247,14 @@ body {
   gap: 8px;
 }
 
+/* Logo E-audit */
+.app-logo {
+  width: 120px;
+  height: auto;
+  margin-bottom: 16px;
+  object-fit: contain;
+}
+
 .asterisk-icon {
   width: 32px;
   height: 32px;
@@ -341,6 +349,27 @@ body {
 .control-btn svg {
   width: 20px;
   height: 20px;
+}
+
+/* Voice button states */
+.voice-btn.recording {
+  background: #ef4444;
+  color: white;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.voice-btn.recording:hover {
+  background: #dc2626;
+  color: white;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
 }
 
 .model-selector {

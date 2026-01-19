@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Builder - n8n</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #667eea;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .status-bar {
+            background: #2d3748;
+            color: white;
+            padding: 8px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+
+        .status-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #48bb78;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .status-dot.offline {
+            background: #f56565;
+            animation: none;
+        }
+
+        .webview-container {
+            flex: 1;
+            position: relative;
+            background: white;
+        }
+
+        webview {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-text {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .error-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+        }
+
+        .error-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .error-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .error-description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <div>
+                    <div class="header-title">🔧 Agent Builder</div>
+                    <div class="header-subtitle">Créez des workflows d'automatisation visuels</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="refreshN8n()">
+                    🔄 Actualiser
+                </button>
+                <button class="btn btn-primary" onclick="openN8nExternal()">
+                    🚀 Ouvrir dans le navigateur
+                </button>
+            </div>
+        </div>
+
+        <div class="status-bar">
+            <div class="status-left">
+                <div class="status-indicator">
+                    <div class="status-dot" id="statusDot"></div>
+                    <span id="statusText">Connexion à n8n...</span>
+                </div>
+                <div id="n8nUrl">http://localhost:5678</div>
+            </div>
+            <div class="status-right">
+                <span id="nodeCount">Nodes E-audit: 6</span>
+            </div>
+        </div>
+
+        <div class="webview-container">
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <div class="loading-text">Chargement de n8n...</div>
+            </div>
+
+            <div class="error-message hidden" id="errorMessage">
+                <div class="error-icon">⚠️</div>
+                <div class="error-title">n8n n'est pas démarré</div>
+                <div class="error-description">
+                    Le serveur n8n doit être démarré pour utiliser l'Agent Builder.
+                    <br><br>
+                    <strong>Pour démarrer n8n :</strong><br>
+                    1. Ouvrez un terminal<br>
+                    2. Exécutez : <code>node server/n8n-server.js</code><br>
+                    3. Actualisez cette page
+                </div>
+                <button class="btn btn-primary" onclick="refreshN8n()">
+                    Réessayer
+                </button>
+            </div>
+
+            <webview id="n8nWebview" src="http://localhost:5678" class="hidden" partition="persist:n8n"></webview>
+        </div>
+    </div>
+
+    <script>
+        const webview = document.getElementById('n8nWebview');
+        const loading = document.getElementById('loading');
+        const errorMessage = document.getElementById('errorMessage');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+
+        let checkInterval;
+
+        // Vérifier si n8n est accessible
+        async function checkN8nStatus() {
+            try {
+                const response = await fetch('http://localhost:5678', {
+                    method: 'HEAD',
+                    mode: 'no-cors'
+                });
+                return true;
+            } catch (error) {
+                return false;
+            }
+        }
+
+        // Initialiser
+        async function init() {
+            const isOnline = await checkN8nStatus();
+
+            if (isOnline) {
+                loading.classList.add('hidden');
+                errorMessage.classList.add('hidden');
+                webview.classList.remove('hidden');
+                statusDot.classList.remove('offline');
+                statusText.textContent = 'n8n connecté';
+            } else {
+                loading.classList.add('hidden');
+                errorMessage.classList.remove('hidden');
+                statusDot.classList.add('offline');
+                statusText.textContent = 'n8n déconnecté';
+            }
+        }
+
+        // Actualiser n8n
+        function refreshN8n() {
+            loading.classList.remove('hidden');
+            errorMessage.classList.add('hidden');
+            webview.classList.add('hidden');
+
+            setTimeout(init, 1000);
+        }
+
+        // Ouvrir dans le navigateur externe
+        function openN8nExternal() {
+            window.electronAPI.openExternal('http://localhost:5678');
+        }
+
+        // Événements webview
+        webview.addEventListener('did-start-loading', () => {
+            console.log('n8n loading...');
+        });
+
+        webview.addEventListener('did-finish-load', () => {
+            console.log('n8n loaded');
+            loading.classList.add('hidden');
+        });
+
+        webview.addEventListener('did-fail-load', (event) => {
+            console.error('n8n failed to load:', event);
+            loading.classList.add('hidden');
+            errorMessage.classList.remove('hidden');
+            webview.classList.add('hidden');
+            statusDot.classList.add('offline');
+            statusText.textContent = 'n8n déconnecté';
+        });
+
+        // Vérifier périodiquement le statut
+        checkInterval = setInterval(async () => {
+            const isOnline = await checkN8nStatus();
+            if (isOnline) {
+                statusDot.classList.remove('offline');
+                statusText.textContent = 'n8n connecté';
+            } else {
+                statusDot.classList.add('offline');
+                statusText.textContent = 'n8n déconnecté';
+            }
+        }, 5000);
+
+        // Initialiser au chargement
+        init();
+
+        // Nettoyer à la fermeture
+        window.addEventListener('beforeunload', () => {
+            clearInterval(checkInterval);
+        });
+    </script>
+</body>
+
+</html>

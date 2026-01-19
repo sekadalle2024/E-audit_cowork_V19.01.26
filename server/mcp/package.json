@@ -1,0 +1,14 @@
+{
+  "name": "eaudit-mcp-servers",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "MCP Servers for E-audit (Shadcn, D3.js, Context7)",
+  "scripts": {
+    "shadcn": "node shadcn-mcp-server.js",
+    "d3": "node d3-mcp-server.js",
+    "context7": "node context7-mcp-server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  }
+}

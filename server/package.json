@@ -8,11 +8,13 @@
     "dev": "node server.js"
   },
   "dependencies": {
-    "express": "^5.2.1",
     "@anthropic-ai/claude-agent-sdk": "^0.2.7",
     "@composio/core": "latest",
+    "@google/generative-ai": "^0.24.1",
     "@opencode-ai/sdk": "latest",
+    "axios": "^1.13.2",
+    "cors": "^2.8.5",
     "dotenv": "^16.4.5",
-    "cors": "^2.8.5"
+    "express": "^5.2.1"
   }
 }

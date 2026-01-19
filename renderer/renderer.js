@@ -58,6 +58,53 @@ const providerModels = {
     { value: 'anthropic/claude-sonnet-4-5-20250929', label: 'Claude Sonnet 4.5', desc: 'Best balance' },
     { value: 'anthropic/claude-opus-4-5-20251101', label: 'Claude Opus 4.5', desc: 'Most capable' },
     { value: 'anthropic/claude-haiku-4-5-20251001', label: 'Claude Haiku 4.5', desc: 'Fastest' }
+  ],
+  google: [
+    { value: 'gemini-1.5-flash', label: 'Gemini 1.5 Flash', desc: 'Fast and efficient', default: true },
+    { value: 'gemini-1.5-flash-8b', label: 'Gemini 1.5 Flash 8B', desc: 'Lighter version' },
+    { value: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro', desc: 'Most capable' },
+    { value: 'gemini-exp-1206', label: 'Gemini Exp 1206', desc: 'Latest experimental' }
+  ],
+  ollama: [
+    { value: 'llama3', label: 'Llama 3', desc: 'Meta Llama 3 (local)', default: true },
+    { value: 'llama2', label: 'Llama 2', desc: 'Meta Llama 2 (local)' },
+    { value: 'mistral', label: 'Mistral', desc: 'Mistral 7B (local)' },
+    { value: 'codellama', label: 'Code Llama', desc: 'Code generation (local)' },
+    { value: 'phi', label: 'Phi', desc: 'Microsoft Phi (local)' },
+    { value: 'gemma', label: 'Gemma', desc: 'Google Gemma (local)' },
+    { value: 'qwen', label: 'Qwen', desc: 'Alibaba Qwen (local)' },
+    { value: 'deepseek-coder', label: 'DeepSeek Coder', desc: 'DeepSeek coding model (local)' }
+  ],
+  synthetic: [
+    // OpenAI Models
+    { value: 'gpt-4o', label: 'GPT-4o', desc: 'Latest GPT-4 optimized', default: true },
+    { value: 'gpt-4o-mini', label: 'GPT-4o Mini', desc: 'Faster and cheaper' },
+    { value: 'gpt-4-turbo', label: 'GPT-4 Turbo', desc: 'High performance' },
+    { value: 'gpt-3.5-turbo', label: 'GPT-3.5 Turbo', desc: 'Fast and efficient' },
+    // Claude Models
+    { value: 'claude-3-5-sonnet-20241022', label: 'Claude 3.5 Sonnet', desc: 'Via Synthetic' },
+    { value: 'claude-3-5-haiku-20241022', label: 'Claude 3.5 Haiku', desc: 'Via Synthetic' },
+    // DeepSeek Models
+    { value: 'hf:deepseek-ai/DeepSeek-R1-0528', label: 'DeepSeek R1', desc: 'Reasoning model' },
+    { value: 'hf:deepseek-ai/DeepSeek-V3-0324', label: 'DeepSeek V3', desc: 'Latest version' },
+    { value: 'hf:deepseek-ai/DeepSeek-V3.1', label: 'DeepSeek V3.1', desc: 'Enhanced V3' },
+    { value: 'hf:deepseek-ai/DeepSeek-V3.1-Terminus', label: 'DeepSeek V3.1 Terminus', desc: 'Terminus variant' },
+    { value: 'hf:deepseek-ai/DeepSeek-V3-2', label: 'DeepSeek V3.2', desc: 'Newest DeepSeek' },
+    // Llama Models
+    { value: 'hf:meta-llama/Llama-3.3-70B-instruct', label: 'Llama 3.3 70B', desc: 'Meta Llama 3.3' },
+    { value: 'hf:meta-llama/Llama-4-Maverick-17B-128E-instruct-FP8', label: 'Llama 4 Maverick', desc: 'Llama 4 17B' },
+    // MiniMax Models
+    { value: 'hf:MiniMaxAI/MiniMax-01/MiniMax-M21', label: 'MiniMax M21', desc: 'MiniMax latest' },
+    { value: 'hf:MiniMaxAI/MiniMax-M2', label: 'MiniMax M2', desc: 'MiniMax M2' },
+    // Other Models
+    { value: 'hf:moonshot-ai/Kimi-k2-Thinking', label: 'Kimi K2 Thinking', desc: 'Moonshot AI' },
+    { value: 'hf:zai-org/GLM-4.7', label: 'GLM 4.7', desc: 'Zhipu GLM' }
+  ],
+  cowork: [
+    { value: 'agent-cowork', label: 'Agent Cowork', desc: 'Python REPL + Bash + LangGraph', default: true }
+  ],
+  jsviz: [
+    { value: 'agent-jsviz', label: 'Agent JS Viz', desc: 'D3.js + Shadcn/UI + JavaScript REPL', default: true }
   ]
 };
 
@@ -151,7 +198,16 @@ function loadAllChats() {
 
 // Update provider UI across all dropdowns
 function updateProviderUI(provider) {
-  const providerLabel = provider === 'claude' ? 'Claude' : 'Opencode';
+  const providerLabels = {
+    'claude': 'Claude',
+    'opencode': 'Opencode',
+    'google': 'Google AI',
+    'ollama': 'Ollama',
+    'synthetic': 'Synthetic',
+    'cowork': 'Agent Cowork',
+    'jsviz': 'Agent JS Viz'
+  };
+  const providerLabel = providerLabels[provider] || provider;
   document.querySelectorAll('.provider-selector .provider-label').forEach(l => {
     l.textContent = providerLabel;
   });
@@ -292,7 +348,7 @@ function switchToChat(chatId) {
 }
 
 // Delete a chat
-window.deleteChat = function(chatId, event) {
+window.deleteChat = function (chatId, event) {
   event.stopPropagation();
 
   allChats = allChats.filter(c => c.id !== chatId);
@@ -595,7 +651,7 @@ function renderAttachedFiles(context) {
 }
 
 // Remove attached file
-window.removeAttachedFile = function(index, context) {
+window.removeAttachedFile = function (index, context) {
   attachedFiles.splice(index, 1);
   renderAttachedFiles(context);
 }
@@ -686,6 +742,7 @@ async function handleSendMessage(e) {
       }
 
       buffer += value;
+      console.log('[FRONTEND] Buffer received, length:', value.length);
       const lines = buffer.split('\n');
       buffer = lines[lines.length - 1];
 
@@ -695,10 +752,40 @@ async function handleSendMessage(e) {
         if (line.startsWith('data: ')) {
           try {
             const jsonStr = line.slice(6);
+            console.log('[FRONTEND] Received SSE line:', jsonStr);
             const data = JSON.parse(jsonStr);
+            console.log('[FRONTEND] Parsed data type:', data.type);
 
             if (data.type === 'done') {
               break;
+            } else if (data.type === 'status') {
+              // Status message from cowork provider
+              if (!hasContent) {
+                const loadingIndicator = contentDiv.querySelector('.loading-indicator');
+                if (loadingIndicator) {
+                  loadingIndicator.textContent = data.message;
+                }
+              } else {
+                // Show status as a subtle message
+                appendToContent(contentDiv, `\n*${data.message}*\n`);
+              }
+            } else if (data.type === 'content') {
+              // Content from cowork provider
+              if (!hasContent) {
+                const loadingIndicator = contentDiv.querySelector('.loading-indicator');
+                if (loadingIndicator) loadingIndicator.remove();
+              }
+              hasContent = true;
+              receivedStreamingText = true;
+              appendToContent(contentDiv, data.content);
+            } else if (data.type === 'error') {
+              // Error from cowork provider
+              if (!hasContent) {
+                const loadingIndicator = contentDiv.querySelector('.loading-indicator');
+                if (loadingIndicator) loadingIndicator.remove();
+              }
+              hasContent = true;
+              appendToContent(contentDiv, `\n❌ **Erreur:** ${data.message}\n`);
             } else if (data.type === 'text' && data.content) {
               if (!hasContent) {
                 const loadingIndicator = contentDiv.querySelector('.loading-indicator');
@@ -900,7 +987,7 @@ function appendToThinking(contentDiv, content) {
 }
 
 // Start a new chat
-window.startNewChat = function() {
+window.startNewChat = function () {
   if (currentChatId && chatMessages.children.length > 0) {
     saveState();
   }
@@ -1060,7 +1147,7 @@ function updateInlineToolResult(toolId, result) {
 }
 
 // Toggle inline tool call expansion
-window.toggleInlineToolCall = function(header) {
+window.toggleInlineToolCall = function (header) {
   const toolDiv = header.closest('.inline-tool-call');
   toolDiv.classList.toggle('expanded');
 };
@@ -1149,7 +1236,7 @@ function updateToolCallResult(toolId, result) {
 }
 
 // Toggle tool call expansion in sidebar
-window.toggleToolCall = function(header) {
+window.toggleToolCall = function (header) {
   const toolDiv = header.closest('.tool-call-item');
   toolDiv.classList.toggle('expanded');
 };
@@ -1180,8 +1267,8 @@ function renderTodos() {
     const statusIcon = todo.status === 'completed'
       ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>'
       : todo.status === 'in_progress'
-      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle></svg>'
-      : '';
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle></svg>'
+        : '';
 
     const displayText = todo.status === 'in_progress' ? (todo.activeForm || todo.content) : todo.content;
 

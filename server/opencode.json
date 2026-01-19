@@ -2,11 +2,10 @@
   "mcp": {
     "composio": {
       "type": "remote",
-      "url": "https://backend.composio.dev/tool_router/YOUR_ROUTER_ID/mcp",
+      "url": "https://backend.composio.dev/tool_router/trs_u7hxD4eQ6WB5/mcp",
       "headers": {
-        "x-api-key": "YOUR_API_KEY"
+        "x-api-key": "ak_RBYYWLiQ1dnBJwXsmHKV"
       }
     }
-  },
-  "$schema": "https://opencode.ai/config.json"
+  }
 }

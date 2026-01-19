@@ -1,0 +1,42 @@
+{
+  "mcpServers": {
+    "shadcn": {
+      "command": "node",
+      "args": ["server/mcp/shadcn-mcp-server.js"],
+      "env": {},
+      "disabled": false,
+      "autoApprove": [
+        "shadcn_button",
+        "shadcn_card",
+        "shadcn_form",
+        "shadcn_table",
+        "shadcn_dialog",
+        "shadcn_alert"
+      ]
+    },
+    "d3": {
+      "command": "node",
+      "args": ["server/mcp/d3-mcp-server.js"],
+      "env": {},
+      "disabled": false,
+      "autoApprove": [
+        "d3_bar_chart",
+        "d3_line_chart",
+        "d3_pie_chart",
+        "d3_scatter_plot",
+        "d3_area_chart"
+      ]
+    },
+    "context7": {
+      "command": "node",
+      "args": ["server/mcp/context7-mcp-server.js"],
+      "env": {},
+      "disabled": false,
+      "autoApprove": [
+        "context7_search_docs",
+        "context7_get_component_example",
+        "context7_get_api_reference"
+      ]
+    }
+  }
+}

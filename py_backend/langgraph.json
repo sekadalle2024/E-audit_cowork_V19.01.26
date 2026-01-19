@@ -1,0 +1,24 @@
+{
+  "$schema": "https://langchain-ai.github.io/langgraph/schemas/langgraph.json",
+  "graphs": {
+    "claraverse_workflow": {
+      "path": "./langgraph_studio.py:workflow_graph",
+      "description": "Workflow d'analyse de données ClaraVerse avec agents Pandas, Matplotlib et Interpreter"
+    },
+    "intelligent_workflow": {
+      "path": "./langgraph_studio.py:intelligent_graph",
+      "description": "Workflow intelligent avec SmartPandasAgent et PythonREPLAgent"
+    }
+  },
+  "env": ".env",
+  "python_version": "3.11",
+  "dependencies": [
+    "langgraph>=0.2.0",
+    "langchain>=0.3.0",
+    "langchain-google-genai>=2.0.0",
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
+    "matplotlib>=3.7.0",
+    "openpyxl>=3.1.0"
+  ]
+}

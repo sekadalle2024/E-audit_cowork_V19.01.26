@@ -1,10 +1,20 @@
 import { ClaudeProvider } from './claude-provider.js';
 import { OpencodeProvider } from './opencode-provider.js';
+import { GoogleProvider } from './google-provider.js';
+import { OllamaProvider } from './ollama-provider.js';
+import { SyntheticProvider } from './synthetic-provider.js';
+import { CoworkProvider } from './cowork-provider.js';
+import { JSVizProvider } from './jsviz-provider.js';
 
 // Provider registry
 const providers = {
   claude: ClaudeProvider,
-  opencode: OpencodeProvider
+  opencode: OpencodeProvider,
+  google: GoogleProvider,
+  ollama: OllamaProvider,
+  synthetic: SyntheticProvider,
+  cowork: CoworkProvider,
+  jsviz: JSVizProvider
 };
 
 // Provider instance cache
@@ -71,4 +81,9 @@ export async function clearProviderCache() {
 // Export classes for direct use
 export { ClaudeProvider } from './claude-provider.js';
 export { OpencodeProvider } from './opencode-provider.js';
+export { GoogleProvider } from './google-provider.js';
+export { OllamaProvider } from './ollama-provider.js';
+export { SyntheticProvider } from './synthetic-provider.js';
+export { CoworkProvider } from './cowork-provider.js';
+export { JSVizProvider } from './jsviz-provider.js';
 export { BaseProvider } from './base-provider.js';
